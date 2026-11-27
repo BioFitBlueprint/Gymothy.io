@@ -1,33 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>
-document.addEventListener("DOMContentLoaded",()=>{
-  document.title="Renaissance Training Log";
-  const st=document.createElement("style");
-  st.textContent=".title{font-size:36px;font-weight:600;margin:0;letter-spacing:-.02em}.subtitle{font-size:17px;font-weight:500;color:var(--mute);margin:4px 0 24px;letter-spacing:.12em;text-transform:uppercase}";
-  document.head.appendChild(st);
-  const h=document.querySelector("h1");
-  h.className="title";
-  h.textContent="Renaissance";
-  const s=document.createElement("h2");
-  s.className="subtitle";
-  s.textContent="Training Log";
-  h.after(s);
-});
-</script>
-
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Workout Planner</title>
+<title>Renaissance Training Log</title>
 <style>
-:root{--bg:#f3ede4;--card:#fff;--ink:#111;--mute:#6b6862;--line:#e4ddd1;--acc:#111}
-@media(prefers-color-scheme:dark){:root{--bg:#f3ede4}}
+:root{--bg:#f3ede4;--card:#fff;--ink:#111;--mute:#6b6862;--line:#e4ddd1}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.01em;-webkit-font-smoothing:antialiased}
 .wrap{max-width:640px;margin:0 auto;padding:28px 16px 60px}
 .eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--mute);margin:0 0 6px}
-h1{font-size:28px;font-weight:600;margin:0 0 22px;letter-spacing:-.01em}
+.title{font-size:36px;font-weight:600;margin:0;letter-spacing:-.02em}
+.subtitle{font-size:17px;font-weight:500;color:var(--mute);margin:4px 0 24px;letter-spacing:.12em;text-transform:uppercase}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:18px}
 .tab{flex:1;min-width:46px;border:1px solid var(--line);background:#faf7f2;color:var(--mute);padding:10px 0;border-radius:12px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;letter-spacing:.05em}
 .tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
@@ -64,7 +48,8 @@ input:checked ~ .nm{color:#a7a298;text-decoration:line-through}
 <body>
 <div class="wrap">
   <p class="eyebrow" id="date"></p>
-  <h1>Workout Planner</h1>
+  <h1 class="title">Renaissance</h1>
+  <h2 class="subtitle">Training Log</h2>
   <div class="tabs" id="tabs"></div>
   <div id="view"></div>
   <p class="foot"><a id="reset">Reset this day</a></p>
@@ -80,9 +65,6 @@ input:checked ~ .nm{color:#a7a298;text-decoration:line-through}
 </div>
 
 <script>
-/* ===== WORD LIST =====
-   One per line, format  Word: definition
-   Paste the remainder of your full list below; it is parsed automatically. */
 const RAW = `Pygmalion Effect: When high expectations from others actually lead you to perform better.
 Amor Fati: Loving your fate—fully accepting everything that happens in life, good or bad, as necessary.
 Ataraxia: A state of deep, unshakeable calm where nothing can disturb your peace of mind.
@@ -173,10 +155,116 @@ Phoenix: A mythical bird that burns to ashes and rises again, reborn and stronge
 Invictus: Latin for "unconquered"—staying the master of your own fate no matter what happens.
 Grit: Toughness, passion, and sticking with long-term goals even when it hurts.
 Moxie: Bold nerve, street-smarts, and refusing to be intimidated.
-Unwavering: Steady, confident, and never second-guessing yourself.
-Indefatigable: Never tiring, no matter how long the effort.`;
+Unwavering: Steady, confident, and never second-guessing yourself.`;
+
+let WORDS=[];
+function buildWords(){
+ const seen=new Set();
+ WORDS=[RAW,...(window.MORE||[])].join("\n").split("\n").map(l=>{const i=l.indexOf(":");return i>0?[l.slice(0,i).trim(),l.slice(i+1).trim()]:null}).filter(w=>{if(!w||seen.has(w[0]))return false;seen.add(w[0]);return true});
+}
+
+const DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const W={
+Monday:{t:"Abs & Lower Body A",s:"Quads, Hamstrings, Glutes, Calves, Inner Thighs, & Core",g:[
+["Lower Body",[["Leg Extensions","3 x 12"],["Leg Press","3 x 12"],["Bulgarian Split Squats","3 x 10"],["Hamstring Curls","3 x 12"],["Lifted Calf Raises","4 x 12"],["Wide Dumbbell Sumo Squats","3 x 10"]]],
+["Core",[["Ab Crunches","6 x 20"],["Plank","1 Minute"],["Russian Twists","4 x 30 Seconds"]]],
+["Finish",[["Stretch",""],["Roll Out",""],["Treadmill Inclined Walking","30 Minutes"]]]]},
+Tuesday:{t:"Upper Body A",s:"Chest, Back, Shoulders, Biceps, Triceps, & Forearms",g:[
+["Strength",[["Chest Press","4 x 12"],["Wide-Grip Lat Pulldown","3 x 12"],["Seated Cable Row","3 x 12"],["Shoulder Press","4 x 10"],["Lateral Raises","3 x 12"],["Machine Bicep Curls","4 x 10"]]],
+["Arms & Rear Delts",[["Overhead Tricep Extensions","3 x 12"],["Hammer Curls","4 x 10"],["Dumbbell Bent-Over Reverse Flies","3 x 12"]]],
+["Finish",[["Stretch",""],["Roll Out",""],["Treadmill Inclined Walking","45 Minutes"]]]]},
+Wednesday:{t:"Cardio + Abs + Lower Body B",s:"Cardio, Glutes, Hamstrings, Quads, Calves, & Core",g:[
+["Lower Body",[["Single-Legged Leg Press","3 x 12"],["Hamstring Curls","3 x 12"],["Weighted Lunges","3 x 5 Laps"]]],
+["Core",[["Side Plank","30 Seconds"],["Plank","1 Minute"]]],
+["Finish",[["Stretch",""],["Roll Out",""],["Treadmill Inclined Walking","30 Minutes"]]]]},
+Thursday:{t:"Rest Day"},
+Friday:{t:"Cardio + Upper Body B",s:"Cardio, Chest, Back, Shoulders, Biceps, Triceps, & Forearms",g:[
+["Strength",[["Chest Press","3 x 10"],["Close Inside-Grip Lat Pulldowns","3 x 12"],["Rope Lat Pulldowns","3 x 12"],["Shoulder Press","3 x 10"]]],
+["Back & Arms",[["Bent-Over Dumbbell Rows","3 x 12"],["Dumbbell Bent-Over Reverse Flies","3 x 12"],["Shoulder Shrugs","3 x 15"],["Reverse Dumbbell Curls","4 x 10"],["Kettlebell Wrist Curls","4 x 12"]]],
+["Finish",[["Stretch",""],["Foam Roll",""],["Treadmill Inclined Walking","1 Hour"]]]]},
+Saturday:{t:"Rest Day"},Sunday:{t:"Rest Day"}};
+
+const store={
+ get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+ set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+const now=new Date(),todayIdx=now.getDay();
+const mon=new Date(now);mon.setDate(now.getDate()-((todayIdx+6)%7));
+const wk=mon.getFullYear()+"-"+(mon.getMonth()+1)+"-"+mon.getDate();
+let cur=todayIdx;
+const key=d=>`wp:${wk}:${d}`;
+document.getElementById("date").textContent=now.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
+
+function pickWord(){
+ let used=store.get("wp:used",[]);
+ if(used.length>=WORDS.length)used=[];
+ const left=WORDS.map((_,i)=>i).filter(i=>!used.includes(i));
+ const i=left[Math.floor(Math.random()*left.length)];
+ used.push(i);store.set("wp:used",used);
+ return WORDS[i];
+}
+
+const tabs=document.getElementById("tabs"),view=document.getElementById("view");
+const order=[1,2,3,4,5,6,0];
+function drawTabs(){
+ tabs.innerHTML="";
+ order.forEach(i=>{
+  const b=document.createElement("button");
+  b.className="tab"+(i===cur?" on":"")+(i===todayIdx?" today":"");
+  b.textContent=DAYS[i].slice(0,3).toUpperCase();
+  b.onclick=()=>{cur=i;draw()};
+  tabs.appendChild(b);
+ });
+}
+function draw(){
+ drawTabs();
+ const name=DAYS[cur],d=W[name];
+ if(!d.g){
+  view.innerHTML=`<div class="card rest"><p class="eyebrow">${name}</p><h2>Rest Day</h2><p class="sub">Recovery is part of the program. Eat well, hydrate, and sleep deeply.</p></div>`;
+  return;
+ }
+ const state=store.get(key(name),{});
+ let total=0,html=`<div class="card"><p class="eyebrow">${name}</p><h2>${d.t}</h2><p class="sub">${d.s}</p><div class="bar"><i id="bar"></i></div><div class="count" id="cnt"></div></div>`;
+ d.g.forEach((g,gi)=>{
+  html+=`<div class="card"><p class="sec">${g[0]}</p>`;
+  g[1].forEach((e,ei)=>{
+   const id=gi+"-"+ei;total++;
+   html+=`<label class="row"><input type="checkbox" data-id="${id}" ${state[id]?"checked":""}><span class="nm">${e[0]}</span><span class="dose">${e[1]}</span></label>`;
+  });
+  html+=`</div>`;
+ });
+ view.innerHTML=html;
+ const upd=(celebrate)=>{
+  const n=view.querySelectorAll("input:checked").length;
+  document.getElementById("bar").style.width=(n/total*100)+"%";
+  document.getElementById("cnt").textContent=`${n} of ${total} completed`;
+  if(celebrate&&n===total)reward(name);
+ };
+ view.querySelectorAll("input").forEach(c=>c.onchange=()=>{
+  const s=store.get(key(name),{});
+  s[c.dataset.id]=c.checked;store.set(key(name),s);
+  upd(c.checked);
+ });
+ upd(false);
+}
+function reward(name){
+ let w=store.get(key(name)+":word",null);
+ if(!w){w=pickWord();store.set(key(name)+":word",w)}
+ document.getElementById("mw").textContent=w[0];
+ document.getElementById("md").textContent=w[1];
+ document.getElementById("ov").classList.add("show");
+}
+document.getElementById("mc").onclick=()=>document.getElementById("ov").classList.remove("show");
+document.getElementById("reset").onclick=()=>{
+ const n=DAYS[cur];
+ try{localStorage.removeItem(key(n));localStorage.removeItem(key(n)+":word")}catch(e){}
+ draw();
+};
+
+window.addEventListener("load",()=>{buildWords();draw();});
+</script>
 <script>
-(window.MORE=window.MORE||[]).push(`Fluorescent: Glowing vividly and brightly.
+window.MORE=[`Fluorescent: Glowing vividly and brightly.
 Scintillating: Sparkling brightly, or being brilliantly clever and engaging.
 Effervescent: Bubbly, lively, and full of upbeat energy.
 Ebullient: Overflowing with cheerfulness and excitement.
@@ -239,10 +327,8 @@ Anima: The inner feminine side of a person's psyche, or the soul.
 Animus: The inner masculine side of a person's psyche, or driving spirit.
 Imago: A mental blueprint of someone (often from childhood) that shapes how you view others; also the final adult stage of an insect.
 Archetype: A classic, universal pattern or role model (like "the hero" or "the mentor") that shows up across cultures.
-Individuation: The lifelong process of figuring out who you truly are as a unique, whole individual.`);
-</script>
-<script>
-(window.MORE=window.MORE||[]).push(`Sublimation: Channeling raw, intense impulses (like anger or frustration) into something positive, like art, sports, or hard work.
+Individuation: The lifelong process of figuring out who you truly are as a unique, whole individual.
+Sublimation: Channeling raw, intense impulses (like anger or frustration) into something positive, like art, sports, or hard work.
 Transcendence: Rising above ordinary limits to experience something higher.
 Immanence: Being deeply present and woven into the physical world right here and now.
 Apotheosis: Reaching the ultimate peak or highest possible version of something.
@@ -306,10 +392,8 @@ Liberation: Setting yourself or others free from limits or oppression.
 Manumission: Formal release from slavery or bondage.
 Deliverance: Being rescued or set free from a tough situation.
 Salvation: Being saved from ruin, harm, or failure.
-Providence: Timely guidance, good fortune, or smart preparation for the future.`);
-</script>
-<script>
-(window.MORE=window.MORE||[]).push(`Seraphic: Pure, radiant, and angelic.
+Providence: Timely guidance, good fortune, or smart preparation for the future.
+Seraphic: Pure, radiant, and angelic.
 Celestial: Relating to the sky, stars, or heavens.
 Ethereal: So delicate, light, and graceful that it feels almost otherworldly.
 Empyrean: The highest, purest part of the heavens.
@@ -372,10 +456,8 @@ Virtuoso: A master with jaw-dropping skill in music or any craft.
 Maestro: A brilliant master and leader in their field.
 Savant: Someone with deep, exceptional knowledge or genius in a specific area.
 Polymath: A Renaissance person who is wildly knowledgeable and skilled across many different subjects.
-Prodigy: Someone—especially young—born with extraordinary natural talent.`);
-</script>
-<script>
-(window.MORE=window.MORE||[]).push(`Luminary: A brilliant leader who inspires and lights the way for others.
+Prodigy: Someone—especially young—born with extraordinary natural talent.
+Luminary: A brilliant leader who inspires and lights the way for others.
 Paragon: The ultimate role model or shining example of a great quality.
 Exemplar: A top-tier model worth copying or looking up to.
 Quintessence: The purest, most concentrated form of what makes something great.
@@ -442,10 +524,8 @@ Ebullience: Bubbling over with high energy and cheerfulness.
 Exuberance: Unstoppable excitement, energy, and positivity.
 Effusiveness: Expressing warmth, gratitude, or excitement openly without holding back.
 Buoyancy: The ability to stay afloat and bounce back up—keeping a light, cheerful spirit even under pressure.
-Resiliency: Your natural ability to recover fast and adapt when knocked down.`);
-</script>
-<script>
-(window.MORE=window.MORE||[]).push(`Elasticity: Being flexible enough to stretch under stress and snap right back into shape.
+Resiliency: Your natural ability to recover fast and adapt when knocked down.
+Elasticity: Being flexible enough to stretch under stress and snap right back into shape.
 Adaptability: Adjusting smoothly when plans or conditions suddenly change.
 Versatility: Having a wide range of skills so you can handle almost any challenge.
 Ingenuity: Cleverness and creativity in inventing smart solutions.
@@ -510,115 +590,5 @@ Unchained: Broken free from anything holding you back.
 Unbound: Untied, unrestricted, and free to move.
 Free: Able to choose your own path without being controlled.
 Wild: Untamed, bold, and true to your natural spirit.
-Alive: Fully awake, energized, and actively living every moment.`);
+Alive: Fully awake, energized, and actively living every moment.`];
 </script>
-
-const WORDS=(()=>{const seen=new Set();return [RAW,...(window.MORE||[])].join("\n").split("\n").map(l=>{const i=l.indexOf(":");return i>0?[l.slice(0,i).trim(),l.slice(i+1).trim()]:null}).filter(w=>{if(!w||seen.has(w[0]))return false;seen.add(w[0]);return true})})();
-
-/* ===== WORKOUTS ===== */
-const DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
-const STRETCH=["Stretch","Roll Out"];
-const W={
-Monday:{t:"Abs & Lower Body A",s:"Quads, Hamstrings, Glutes, Calves, Inner Thighs, & Core",g:[
-["Lower Body",[["Leg Extensions","3 x 12"],["Leg Press","3 x 12"],["Bulgarian Split Squats","3 x 10"],["Hamstring Curls","3 x 12"],["Lifted Calf Raises","4 x 12"],["Wide Dumbbell Sumo Squats","3 x 10"]]],
-["Core",[["Ab Crunches","6 x 20"],["Plank","1 Minute"],["Russian Twists","4 x 30 Seconds"]]],
-["Finish",[["Stretch",""],["Roll Out",""],["Treadmill Inclined Walking","30 Minutes"]]]]},
-Tuesday:{t:"Upper Body A",s:"Chest, Back, Shoulders, Biceps, Triceps, & Forearms",g:[
-["Strength",[["Chest Press","4 x 12"],["Wide-Grip Lat Pulldown","3 x 12"],["Seated Cable Row","3 x 12"],["Shoulder Press","4 x 10"],["Lateral Raises","3 x 12"],["Machine Bicep Curls","4 x 10"]]],
-["Arms & Rear Delts",[["Overhead Tricep Extensions","3 x 12"],["Hammer Curls","4 x 10"],["Dumbbell Bent-Over Reverse Flies","3 x 12"]]],
-["Finish",[["Stretch",""],["Roll Out",""],["Treadmill Inclined Walking","45 Minutes"]]]]},
-Wednesday:{t:"Cardio + Abs + Lower Body B",s:"Cardio, Glutes, Hamstrings, Quads, Calves, & Core",g:[
-["Lower Body",[["Single-Legged Leg Press","3 x 12"],["Hamstring Curls","3 x 12"],["Weighted Lunges","3 x 5 Laps"]]],
-["Core",[["Side Plank","30 Seconds"],["Plank","1 Minute"]]],
-["Finish",[["Stretch",""],["Roll Out",""],["Treadmill Inclined Walking","30 Minutes"]]]]},
-Thursday:{t:"Rest Day"},
-Friday:{t:"Cardio + Upper Body B",s:"Cardio, Chest, Back, Shoulders, Biceps, Triceps, & Forearms",g:[
-["Strength",[["Chest Press","3 x 10"],["Close Inside-Grip Lat Pulldowns","3 x 12"],["Rope Lat Pulldowns","3 x 12"],["Shoulder Press","3 x 10"]]],
-["Back & Arms",[["Bent-Over Dumbbell Rows","3 x 12"],["Dumbbell Bent-Over Reverse Flies","3 x 12"],["Shoulder Shrugs","3 x 15"],["Reverse Dumbbell Curls","4 x 10"],["Kettlebell Wrist Curls","4 x 12"]]],
-["Finish",[["Stretch",""],["Foam Roll",""],["Treadmill Inclined Walking","1 Hour"]]]]},
-Saturday:{t:"Rest Day"},Sunday:{t:"Rest Day"}};
-
-/* ===== STORAGE ===== */
-const store={
- get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
- set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-};
-const now=new Date(),todayIdx=now.getDay();
-const mon=new Date(now);mon.setDate(now.getDate()-((todayIdx+6)%7));
-const wk=mon.toISOString().slice(0,10);
-let cur=todayIdx;
-const key=d=>`wp:${wk}:${d}`;
-
-document.getElementById("date").textContent=now.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
-
-/* Word picker: never repeats until all used */
-function pickWord(){
- let used=store.get("wp:used",[]);
- if(used.length>=WORDS.length)used=[];
- const left=WORDS.map((_,i)=>i).filter(i=>!used.includes(i));
- const i=left[Math.floor(Math.random()*left.length)];
- used.push(i);store.set("wp:used",used);
- return WORDS[i];
-}
-
-/* ===== RENDER ===== */
-const tabs=document.getElementById("tabs"),view=document.getElementById("view");
-const order=[1,2,3,4,5,6,0];
-function drawTabs(){
- tabs.innerHTML="";
- order.forEach(i=>{
-  const b=document.createElement("button");
-  b.className="tab"+(i===cur?" on":"")+(i===todayIdx?" today":"");
-  b.textContent=DAYS[i].slice(0,3).toUpperCase();
-  b.onclick=()=>{cur=i;draw()};
-  tabs.appendChild(b);
- });
-}
-function draw(){
- drawTabs();
- const name=DAYS[cur],d=W[name];
- if(!d.g){
-  view.innerHTML=`<div class="card rest"><p class="eyebrow">${name}</p><h2>Rest Day</h2><p class="sub">Recovery is part of the program. Eat well, hydrate, and sleep deeply.</p></div>`;
-  return;
- }
- const state=store.get(key(name),{});
- let total=0,html=`<div class="card"><p class="eyebrow">${name}</p><h2>${d.t}</h2><p class="sub">${d.s}</p><div class="bar"><i id="bar"></i></div><div class="count" id="cnt"></div></div>`;
- d.g.forEach((g,gi)=>{
-  html+=`<div class="card"><p class="sec">${g[0]}</p>`;
-  g[1].forEach((e,ei)=>{
-   const id=gi+"-"+ei;total++;
-   html+=`<label class="row"><input type="checkbox" data-id="${id}" ${state[id]?"checked":""}><span class="nm">${e[0]}</span><span class="dose">${e[1]}</span></label>`;
-  });
-  html+=`</div>`;
- });
- view.innerHTML=html;
- const upd=(celebrate)=>{
-  const n=view.querySelectorAll("input:checked").length;
-  document.getElementById("bar").style.width=(n/total*100)+"%";
-  document.getElementById("cnt").textContent=`${n} of ${total} completed`;
-  if(celebrate&&n===total)reward(name);
- };
- view.querySelectorAll("input").forEach(c=>c.onchange=()=>{
-  const s=store.get(key(name),{});
-  s[c.dataset.id]=c.checked;store.set(key(name),s);
-  upd(c.checked);
- });
- upd(false);
-}
-function reward(name){
- let w=store.get(key(name)+":word",null);
- if(!w){w=pickWord();store.set(key(name)+":word",w)}
- document.getElementById("mw").textContent=w[0];
- document.getElementById("md").textContent=w[1];
- document.getElementById("ov").classList.add("show");
-}
-document.getElementById("mc").onclick=()=>document.getElementById("ov").classList.remove("show");
-document.getElementById("reset").onclick=()=>{
- const n=DAYS[cur];
- try{localStorage.removeItem(key(n));localStorage.removeItem(key(n)+":word")}catch(e){}
- draw();
-};
-draw();
-</script>
-</body>
-</html>
